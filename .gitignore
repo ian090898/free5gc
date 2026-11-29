@@ -39,5 +39,11 @@ free5gc.zip
 # cert
 cert/*.pem
 
+# Issue 1222 generated credentials and local module workspaces
+artifacts/issue-1222/
+go.work
+go.work.sum
+tools/nrf-identity/nrf-identity.exe
+
 # ./test.sh All
 testing_output/

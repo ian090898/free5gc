@@ -1,0 +1,72 @@
+name: NRF Issue 1222
+
+on:
+  push:
+    branches: [test/nrf-issue-1222-integration]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provisioning:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/nrf-identity/go.mod
+          cache-dependency-path: tools/nrf-identity/go.sum
+      - name: Validate provisioning tool
+        working-directory: tools/nrf-identity
+        env:
+          GOWORK: 'off'
+        run: |
+          go build ./...
+          go vet ./...
+          go test -count=1 ./...
+      - name: Check runner syntax
+        run: bash -n run-secure-sbi.sh
+
+  registration:
+    runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned NRF fork
+        uses: actions/checkout@v4
+        with:
+          repository: ian090898/nrf
+          ref: ac53c805228abdafbc86869fdaa3bcbda099108c
+          path: issue1222/nrf
+      - name: Checkout pinned OpenAPI fork
+        uses: actions/checkout@v4
+        with:
+          repository: ian090898/openapi
+          ref: 86ad141ffc96cbcf1646a79394535a9a7120f71e
+          path: issue1222/openapi
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: issue1222/nrf/go.mod
+          cache-dependency-path: |
+            issue1222/nrf/go.sum
+            issue1222/openapi/go.sum
+      - name: Configure explicit cross-repository workspace
+        run: go work init ./issue1222/nrf ./issue1222/openapi
+      - name: Build and check pinned sources
+        run: |
+          go build ./issue1222/nrf/... ./issue1222/openapi/...
+          go vet ./issue1222/nrf/... ./issue1222/openapi/...
+      - name: Run registration and client checks with real MongoDB
+        env:
+          NRF_ISSUE1222_MONGODB_URI: mongodb://127.0.0.1:27017/?directConnection=true
+        run: go test -count=1 -tags issue1222_mtls,issue1222_mongo ./issue1222/nrf/... ./issue1222/openapi/...

@@ -1,0 +1,13 @@
+{
+  "free5gcBase": "338b1aad7865be28ef81f792928ff04684e1e2cb",
+  "nrf": {
+    "repository": "https://github.com/ian090898/nrf.git",
+    "branch": "fix/nrf-issue-1222",
+    "commit": "ac53c805228abdafbc86869fdaa3bcbda099108c"
+  },
+  "openapi": {
+    "repository": "https://github.com/ian090898/openapi.git",
+    "branch": "fix/nrf-issue-1222-mtls-client",
+    "commit": "86ad141ffc96cbcf1646a79394535a9a7120f71e"
+  }
+}
